@@ -1,5 +1,5 @@
 (() => {
-  const version = '18.0';
+  const version = '18.1';
   self.APP_VERSION = version;
 
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;

@@ -74,6 +74,7 @@ button:not(:disabled):active{transform:translateY(2px);filter:brightness(.97)}
 .skillDemoGuide{fill:none;stroke:#ddd8d2;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}
 .skillWriteBoard{width:min(78vw,390px);aspect-ratio:1;margin:0 auto 14px;border-radius:20px;overflow:hidden;background:#fffdfa;touch-action:none;user-select:none;-webkit-user-select:none}
 .skillWriteBoard svg{touch-action:none}
+.skillWriteHint{fill:none;stroke:#b8b8b8;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round;opacity:.48;pointer-events:none}
 .skillActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:620px;margin:0 auto 12px}
 .skillActions button,.skillNext,.skillClear{min-height:56px;border:0;border-radius:17px;padding:9px 11px;background:#e9f5ff;font-size:clamp(16px,2.4vw,21px);font-weight:900}
 .skillActions .skillPrimary,.skillNext{background:#ffe188}
@@ -292,6 +293,7 @@ svg{display:block;width:100%;height:100%;touch-action:none}
   .side{grid-template-columns:1fr}
   .boardCard{padding:7px}.board{border-radius:17px}
   .board.multiCell{width:min(100%,180px);border-radius:10px}
+  .board.multiCell.rewardMultiCell{width:min(100%,210px)}
 }
 </style>
 </head>
@@ -352,11 +354,13 @@ svg{display:block;width:100%;height:100%;touch-action:none}
   <div class="skillGlyphFrame" id="skillReadGlyph" role="img" aria-label="もんだいの もじ" hidden></div>
   <div id="skillWriteArea" hidden>
     <button class="skillClear actionButton" id="skillRepeatSound">🔊 もういちど きく</button>
+    <button class="skillClear actionButton" id="skillHint" aria-pressed="false">💡 ヒントを みる</button>
     <div class="skillWriteBoard">
       <svg id="skillWriteSvg" viewBox="0 0 109 109" aria-label="もんだいを かく マス">
         <rect class="practiceCell" x=".7" y=".7" width="107.6" height="107.6"></rect>
         <line class="cellMidline" x1="54.5" x2="54.5" y1="1.4" y2="107.6"></line>
         <line class="cellMidline" x1="1.4" x2="107.6" y1="54.5" y2="54.5"></line>
+        <g id="skillWriteHint" aria-hidden="true" style="pointer-events:none"></g>
         <g id="skillWriteTrace"></g>
       </svg>
     </div>
@@ -1021,6 +1025,7 @@ const PRACTICE_CELL_SIZE=109;
 const SMALL_KANA_SCALE=.60;
 const SMALL_KANA_OFFSET_X=41;
 const SMALL_KANA_OFFSET_Y=-2;
+const HORIZONTAL_SMALL_KANA_TRANSFORM={a:.68,b:0,c:0,d:.68,e:14,f:23};
 const IDENTITY_MATRIX={a:1,b:0,c:0,d:1,e:0,f:0};
 const DAKUTEN_CHARS=new Set([...'がぎぐげござじずぜぞだぢづでどばびぶべぼ']);
 const COMPOUND_ITEMS=new Map([
@@ -1045,7 +1050,7 @@ const rewardBaseStars=rewardTrack.baseStars;
 let dailyPractice=loadDailyPractice();
 saveDailyPractice();
 let skillHistory=loadSkillHistory(),skillSession=null,currentQuestionIndex=0,skillAnswerTimer=null,skillDemoToken=0;
-let skillWriteDown=false,skillWritePointerId=null,skillWritePoints=[];
+let skillWriteDown=false,skillWritePointerId=null,skillWritePoints=[],skillWrittenStrokes=[],skillHintUsed=false;
 const completedRewardCards=loadStoredIds(REWARD_COMPLETED_KEY);
 const storedSeenRewards=localStorage.getItem(REWARD_SEEN_KEY);
 const seenRewardCards=loadStoredIds(REWARD_SEEN_KEY);
@@ -1064,7 +1069,7 @@ const homeView=$('homeView'),homeNav=$('homeNav'),groupTabs=$('groupTabs'),rowTa
       markerLayer=$('markerLayer'),sampleSvg=$('sampleSvg'),toast=$('toast'),
       celebrate=$('celebrate'),hanamaruLayer=$('hanamaruLayer'),exampleWord=$('exampleWord'),rewardUnlock=$('rewardUnlock'),letterDelivery=$('letterDelivery');
 const skillViews=[$('skillHomeView'),$('skillQuestionView'),$('skillResultView'),$('skillHistoryView')];
-const skillWriteSvg=$('skillWriteSvg'),skillWriteTrace=$('skillWriteTrace'),skillRevealSvg=$('skillRevealSvg');
+const skillWriteSvg=$('skillWriteSvg'),skillWriteTrace=$('skillWriteTrace'),skillWriteHint=$('skillWriteHint'),skillRevealSvg=$('skillRevealSvg');
 $('appVersion').textContent=`v${self.APP_VERSION}`;
 
 function loadStoredIds(key){
@@ -1192,6 +1197,11 @@ function dakutenTransform(char,index){
   const offset=index===DATA[char].length-2?-1.25:index===DATA[char].length-1?1.25:0;
   return {a:1,b:0,c:0,d:1,e:offset,f:offset};
 }
+function rewardDakutenSpacing(char,index){
+  if(practiceContext!=='reward'||!DAKUTEN_CHARS.has(char))return IDENTITY_MATRIX;
+  const spread=index===DATA[char].length-2?-2.5:index===DATA[char].length-1?2.5:0;
+  return {a:1,b:0,c:0,d:1,e:spread,f:spread*.4};
+}
 function componentLayout(component,index){
   const cellTop=index*PRACTICE_CELL_SIZE;
   if(component.role==='small')return {
@@ -1205,7 +1215,8 @@ function currentStrokes(){
   const components=componentsFor(item);
   return components.flatMap((component,componentIndex)=>DATA[component.char].map((d,rawStrokeIndex)=>({
     d,char:component.char,role:component.role,componentIndex,rawStrokeIndex,
-    transform:multiplyMatrices(componentLayout(component,componentIndex),dakutenTransform(component.char,rawStrokeIndex))
+    transform:multiplyMatrices(componentLayout(component,componentIndex),
+      multiplyMatrices(rewardDakutenSpacing(component.char,rawStrokeIndex),dakutenTransform(component.char,rawStrokeIndex)))
   })));
 }
 function buildGroupTabs(){
@@ -1526,7 +1537,7 @@ function renderKanaGlyph(char){
 function renderReadingGlyph(char){
   const glyph=renderKanaGlyph(char);
   if(READING_SMALL_KANA.has(char)){
-    const transform=matrixAttribute(componentLayout({role:'small'},0));
+    const transform=matrixAttribute(HORIZONTAL_SMALL_KANA_TRANSFORM);
     glyph.querySelectorAll('path').forEach(path=>path.setAttribute('transform',transform));
   }
   return glyph;
@@ -1631,6 +1642,9 @@ function renderSkillQuestion(){
   const session=skillSession;if(!session)return;
   setSkillView($('skillQuestionView'));
   session.answered=false;session.nextReady=false;
+  skillWrittenStrokes=[];skillWritePoints=[];skillHintUsed=false;
+  skillWriteTrace.replaceChildren();skillWriteHint.replaceChildren();
+  $('skillHint').textContent='💡 ヒントを みる';$('skillHint').setAttribute('aria-pressed','false');
   const isRead=session.type==='read',question=session.questions[currentQuestionIndex];
   $('skillProgress').textContent=`${currentQuestionIndex+1} / ${session.questions.length}`;
   $('skillQuestionPrompt').textContent=isRead?'これ、よめるかな？':'おとを きいて かいてみよう！';
@@ -1645,7 +1659,23 @@ function renderSkillQuestion(){
   $('skillReadGlyph').classList.toggle('skillReadingLine',isRead&&question.kind!=='char');
   $('skillReadGlyph').setAttribute('aria-label',isRead&&question.kind!=='char'?'もんだいの ことば':'もんだいの もじ');
   if(isRead)appendReadingGlyphs($('skillReadGlyph'),question.text);
-  else{skillWriteTrace.replaceChildren();speak(skillWritingSpeech(question))}
+  else speak(skillWritingSpeech(question));
+}
+function toggleSkillHint(){
+  if(!skillSession||skillSession.type!=='write'||skillSession.answered)return;
+  const showing=skillWriteHint.childNodes.length>0;
+  skillWriteHint.replaceChildren();
+  if(!showing){
+    const char=skillSession.questions[currentQuestionIndex];
+    DATA[char].forEach((d,index)=>{
+      const path=mkPath(d,'skillWriteHint');
+      path.setAttribute('transform',matrixAttribute(dakutenTransform(char,index)));
+      skillWriteHint.appendChild(path);
+    });
+    skillHintUsed=true;
+  }
+  $('skillHint').textContent=showing?'💡 ヒントを みる':'💡 ヒントを かくす';
+  $('skillHint').setAttribute('aria-pressed',String(!showing));
 }
 function showSkillRevealGlyph(char,animated){
   const guide=$('skillRevealGuide'),trace=$('skillRevealTrace');
@@ -1697,7 +1727,7 @@ async function answerSkillQuestion(success){
   const session=skillSession;
   if(!session||session.answered||$('skillQuestionView').hidden)return;
   const question=session.questions[currentQuestionIndex],isRead=session.type==='read';
-  session.answered=true;session.items.push(isRead?{...question,success}:{char:question,success});
+  session.answered=true;session.items.push(isRead?{...question,success}:{char:question,success,hintUsed:skillHintUsed});
   $('skillAnswerActions').hidden=true;
   $('skillFeedback').textContent=success?(isRead?'できた！':'かけた！'):'まだ むずかしいね';
   if(isRead){
@@ -1786,9 +1816,10 @@ function openSkillPractice(char){
   enterPractice(groupIndex,rowIndex,char,0,true);
 }
 function skillWriteStart(ev){
-  if(!skillSession||skillSession.type!=='write'||$('skillQuestionView').hidden||skillWriteDown)return;
+  if(!skillSession||skillSession.type!=='write'||skillSession.answered||$('skillQuestionView').hidden||skillWriteDown)return;
   ev.preventDefault();
   const point=svgPoint(ev,skillWriteSvg);
+  $('skillFeedback').textContent='';
   skillWriteDown=true;skillWritePointerId=ev.pointerId;skillWritePoints=[point];
   try{skillWriteSvg.setPointerCapture(ev.pointerId)}catch(e){}
   const path=mkPath(`M${point.x} ${point.y}`,'trace');path.id='skillWriteLive';skillWriteTrace.appendChild(path);
@@ -1805,6 +1836,93 @@ function skillWriteEnd(ev){
   if(!skillWriteDown||ev.pointerId!==skillWritePointerId)return;
   ev.preventDefault();skillWriteDown=false;skillWritePointerId=null;
   const live=$('skillWriteLive');if(live)live.removeAttribute('id');
+  if(ev.type==='pointercancel'){if(live)live.remove();return}
+  skillWrittenStrokes.push([...skillWritePoints]);
+}
+const SKILL_WRITE_PROFILE={minScale:.7,maxScale:1.3,startRadius:22,endRadius:23,
+  pathRadius:19,checkpointRadius:20,minCoverage:.55,minInputCoverage:.68,
+  minTravelRatio:.32,maxTravelRatio:1.8,maxMeanError:16};
+function skillReferenceStrokes(char){
+  return DATA[char].map((d,index)=>{
+    const path=mkPath(d);path.style.visibility='hidden';skillWriteSvg.appendChild(path);
+    const length=path.getTotalLength(),transform=dakutenTransform(char,index),points=[];
+    for(let i=0;i<=48;i++)points.push(transformPoint(path.getPointAtLength(length*i/48),transform));
+    path.remove();
+    return {points,length,behavior:strokeBehavior({char,rawStrokeIndex:index})};
+  });
+}
+function skillBounds(points){
+  return points.reduce((box,point)=>({
+    left:Math.min(box.left,point.x),right:Math.max(box.right,point.x),
+    top:Math.min(box.top,point.y),bottom:Math.max(box.bottom,point.y)
+  }),{left:Infinity,right:-Infinity,top:Infinity,bottom:-Infinity});
+}
+function skillInputCoverage(input,expected,radius){
+  let close=0,total=0;
+  const ends=expected.slice(1);
+  for(let i=1;i<input.length;i++){
+    const from=input[i-1],to=input[i],steps=Math.max(1,Math.ceil(dist(from,to)/6));
+    for(let step=0;step<steps;step++){
+      const t=(step+.5)/steps;
+      const point={x:from.x+(to.x-from.x)*t,y:from.y+(to.y-from.y)*t};
+      if(ends.some((end,index)=>checkpointDistance(point,expected[index],end).d<=radius))close++;
+      total++;
+    }
+  }
+  return close/Math.max(1,total);
+}
+function skillStrokeMatches(reference,input){
+  const expected=reference.points,profile=SKILL_WRITE_PROFILE;
+  const travel=samplesLength(input);
+  const minimum=reference.behavior?.type==='dot'?reference.behavior.minTravel:Math.max(4,reference.length*profile.minTravelRatio);
+  if(travel<minimum||travel>Math.max(18,reference.length*profile.maxTravelRatio))return false;
+  if(reference.behavior?.type==='dot'&&inputDirectionCos(input,expected)<reference.behavior.minDirectionCos)return false;
+  if(dist(input[0],expected[0])>profile.startRadius||dist(input[input.length-1],expected[expected.length-1])>profile.endRadius)return false;
+  const inputEnds=input.slice(1);
+  const nearCount=expected.filter(point=>inputEnds.some((to,index)=>checkpointDistance(point,input[index],to).d<=profile.pathRadius)).length;
+  if(nearCount/expected.length<profile.minCoverage)return false;
+  if(skillInputCoverage(input,expected,profile.pathRadius+4)<profile.minInputCoverage)return false;
+  const meanError=expected.reduce((sum,point,index)=>sum+dist(point,pointAtDistance(input,travel*index/(expected.length-1))),0)/expected.length;
+  if(meanError>profile.maxMeanError)return false;
+  const fractions=reference.length>90?[.25,.5,.75]:reference.length>35?[.33,.67]:[.5];
+  let next=0,previousT=-.02;
+  for(let i=1;i<input.length&&next<fractions.length;i++){
+    previousT=-.02;
+    while(next<fractions.length){
+      const point=expected[Math.round(fractions[next]*(expected.length-1))];
+      const hit=checkpointDistance(point,input[i-1],input[i]);
+      if(hit.d>profile.checkpointRadius||hit.t<previousT+.01)break;
+      previousT=hit.t;next++;
+    }
+  }
+  return next>=Math.max(1,fractions.length-1);
+}
+function evaluateSkillWriting(char,drawnStrokes){
+  // 通常のなぞり判定とは独立した、書き順・方向・大まかな形だけの緩い確認。
+  const input=drawnStrokes.filter(points=>samplesLength(points)>=2.5);
+  const references=skillReferenceStrokes(char);
+  if(input.length!==references.length)return false;
+  const refBox=skillBounds(references.flatMap(stroke=>stroke.points));
+  const inputBox=skillBounds(input.flat());
+  const refSpan=Math.max(refBox.right-refBox.left,refBox.bottom-refBox.top);
+  const inputSpan=Math.max(inputBox.right-inputBox.left,inputBox.bottom-inputBox.top);
+  const profile=SKILL_WRITE_PROFILE;
+  const scale=Math.max(profile.minScale,Math.min(profile.maxScale,inputSpan/refSpan));
+  const refCenter={x:(refBox.left+refBox.right)/2,y:(refBox.top+refBox.bottom)/2};
+  const inputCenter={x:(inputBox.left+inputBox.right)/2,y:(inputBox.top+inputBox.bottom)/2};
+  return references.every((stroke,index)=>skillStrokeMatches({
+    length:stroke.length*scale,
+    behavior:stroke.behavior,
+    points:stroke.points.map(point=>({x:inputCenter.x+(point.x-refCenter.x)*scale,y:inputCenter.y+(point.y-refCenter.y)*scale}))
+  },input[index]));
+}
+function submitSkillWriting(){
+  if(!skillSession||skillSession.type!=='write'||skillSession.answered)return;
+  if(!evaluateSkillWriting(skillSession.questions[currentQuestionIndex],skillWrittenStrokes)){
+    $('skillFeedback').textContent='もうちょっと かいてみよう！';
+    return;
+  }
+  answerSkillQuestion(true);
 }
 function matrixAttribute(matrix){return `matrix(${matrix.a} ${matrix.b} ${matrix.c} ${matrix.d} ${matrix.e} ${matrix.f})`}
 function pathForStroke(stroke,cls){
@@ -1837,6 +1955,7 @@ function renderPracticeCells(components,strokes){
   svg.setAttribute('viewBox',`0 0 ${PRACTICE_CELL_SIZE} ${height}`);
   sampleSvg.setAttribute('viewBox',`0 0 ${PRACTICE_CELL_SIZE} ${height}`);
   board.classList.toggle('multiCell',count>1);
+  board.classList.toggle('rewardMultiCell',count>1&&practiceContext==='reward');
   board.style.aspectRatio=`1 / ${count}`;
   sampleSvg.parentElement.classList.toggle('compound',count>1);
   cellLayer.innerHTML='';
@@ -2515,13 +2634,14 @@ $('skillStartWrite').onclick=()=>startSkillTest('write');
 $('skillOpenHistory').onclick=showSkillHistory;
 $('skillHistoryBack').onclick=showSkillHome;
 $('skillQuit').onclick=showSkillHome;
-$('skillYes').onclick=()=>answerSkillQuestion(true);
+$('skillYes').onclick=()=>skillSession?.type==='write'?submitSkillWriting():answerSkillQuestion(true);
 $('skillRevealAnswer').onclick=()=>answerSkillQuestion(false);
 $('skillNext').onclick=advanceSkillQuestion;
+$('skillHint').onclick=toggleSkillHint;
 $('skillRepeatSound').onclick=()=>{
   if(skillSession?.type==='write')speak(skillWritingSpeech(skillSession.questions[currentQuestionIndex]));
 };
-$('skillClear').onclick=()=>skillWriteTrace.replaceChildren();
+$('skillClear').onclick=()=>{skillWriteTrace.replaceChildren();skillWrittenStrokes=[];$('skillFeedback').textContent=''};
 $('skillRetry').onclick=()=>{if(skillSession)startSkillTest(skillSession.type)};
 $('skillResultBack').onclick=showSkillHome;
 $('traceMode').onclick=()=>setMode('trace');
