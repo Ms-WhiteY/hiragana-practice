@@ -34,15 +34,42 @@ button:not(:disabled):active{transform:translateY(2px);filter:brightness(.97)}
 .homeNav{flex:none;white-space:nowrap;background:#fff;border-color:#d6cbbc;box-shadow:0 3px 0 #e4d8c8}
 .homeView{max-width:680px;margin:22px auto 0;text-align:center}
 .homeView h2{margin:0 0 20px;font-size:clamp(23px,4vw,32px)}
-.homeChoices{display:grid;gap:14px}
-.homeChoice{display:flex;align-items:center;gap:16px;width:100%;min-height:106px;border:3px solid #d8c99e;border-radius:24px;padding:15px 20px;background:#fff9e9;box-shadow:0 7px 0 #e4d4ac;text-align:left}
+.homeChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.homeChoice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;min-width:0;min-height:180px;border:3px solid #d8c99e;border-radius:24px;padding:15px 12px;background:#fff9e9;box-shadow:0 7px 0 #e4d4ac;text-align:center}
 .homeChoice:nth-child(2){border-color:#e5bea9;background:#fff4ed;box-shadow:0 7px 0 #efcebb}
 .homeChoice:nth-child(3){border-color:#c9b8e3;background:#f7f1ff;box-shadow:0 7px 0 #ded1ed}
+.homeChoice:nth-child(4){border-color:#a9cfc0;background:#effaf4;box-shadow:0 7px 0 #cee5d8}
 .homeChoice:active{box-shadow:0 2px 0 #c9bba0;transform:translateY(5px)}
 .homeIcon{flex:none;width:56px;text-align:center;font-size:37px}
 .homeChoice strong{display:block;font-size:clamp(21px,3.4vw,28px);line-height:1.2}
 .homeChoice small{display:block;margin-top:6px;color:#6d6570;font-size:clamp(14px,2.2vw,18px);line-height:1.3}
 .homeStars{margin:24px 0 0;color:#766d60;font-size:15px;font-weight:800}
+.modelView{max-width:900px;margin:auto;text-align:center}
+.modelView h2{margin:8px 0;font-size:clamp(23px,4vw,30px)}
+.modelLead{margin:8px 0 14px;color:var(--sub);line-height:1.5}
+.modelGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:680px;margin:14px auto;border:2px solid #a89e90;background:#fffdfa}
+.modelCell{position:relative;min-width:0;aspect-ratio:1;border:0;border-right:1px solid #c6bcae;border-bottom:1px solid #c6bcae;border-radius:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center}
+.modelCell:nth-child(5n){border-right:0}.modelCell:nth-child(n+16){border-bottom:0}
+.modelCell::before,.modelCell::after{position:absolute;content:'';pointer-events:none}
+.modelCell::before{top:0;bottom:0;left:50%;border-left:1px dashed #e0d9ce}
+.modelCell::after{left:0;right:0;top:50%;border-top:1px dashed #e0d9ce}
+.modelCell .kanaGlyph{position:relative;width:100%;height:100%;z-index:1}
+.modelCell:disabled{opacity:1;cursor:default}
+.modelCell.editing{outline:3px solid #e6a132;outline-offset:-3px;background:#fff1cd;z-index:2}
+.modelCell.playable{background:#fffdf6;box-shadow:inset 0 -3px 0 #eee5cf}
+.modelCell.playable:active{background:#fff0c6;transform:none}
+.modelCell.playing{outline:3px solid #ee9e32;outline-offset:-3px;background:#fff2d6;z-index:2}
+.modelBreak{position:absolute;right:2px;top:1px;font-size:12px;color:#9a722a;z-index:3;pointer-events:none}
+.modelActions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:14px 0}
+.modelActions button{min-height:48px}
+.modelStatus{min-height:24px;margin:8px 0;color:#786331;font-weight:800}
+.modelPicker{padding:12px 5px;border-radius:20px;background:#fff}
+.modelPickerTabs{display:flex;justify-content:center;gap:6px;margin-bottom:12px}
+.modelPickerTabs button{flex:1;max-width:200px;padding:9px 4px}
+.modelPickerTabs [aria-selected="true"]{background:#ffe188;border-color:#d6a844;box-shadow:inset 0 -3px 0 #d6a844}
+.modelPicker .kanaCell{min-height:44px}
+.modelPicker .kanaTable{max-width:680px;margin-bottom:12px}
+.modelSmallChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:400px;margin:auto}
 .rewardEntry{max-width:360px;margin:0 auto 12px;border:1px solid #ead7a8;border-radius:15px;background:#fff9e9;padding:8px 12px;font-weight:900;line-height:1.3;text-align:center}
 .rewardEntry small{display:block;margin-top:2px;color:#7c6531;font-size:13px}
 .groupTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:0 auto;max-width:1050px;padding:0 6px;border-bottom:2px solid #b9d2e4}
@@ -274,7 +301,10 @@ svg{display:block;width:100%;height:100%;touch-action:none}
 @media(max-width:480px){
   body{padding-left:7px;padding-right:7px}
   .appHeader{margin:0 -7px 10px;padding:8px 9px;gap:8px}.appHeader h1{font-size:18px;white-space:nowrap}.homeNav{padding:7px 10px;font-size:14px}
-  .homeView{margin-top:16px}.homeView h2{margin-bottom:15px}.homeChoices{gap:12px}.homeChoice{min-height:98px;padding:12px}.homeIcon{width:44px;font-size:32px}
+  .homeView{margin-top:16px}.homeView h2{margin-bottom:15px}.homeChoices{gap:12px}.homeChoice{min-height:174px;padding:12px 7px}.homeIcon{width:44px;font-size:32px}
+  .homeChoice strong{font-size:19px}.homeChoice small{font-size:14px}
+  .modelActions{gap:8px}.modelActions button{padding:9px 11px;font-size:15px}
+  .modelPickerTabs button{font-size:14px}.modelPicker .kanaTable.voiced{padding:0}
   .groupTabs{gap:2px;padding:0 3px}.groupTab{min-height:54px;padding:5px 3px;font-size:14px}
   .indexView{padding:8px 5px}.indexPrompt{margin:1px 0 9px;font-size:18px}.dailyPracticeSummary{display:grid;gap:1px;margin:8px auto 6px;padding:7px 8px}
   .skillChoices{grid-template-columns:1fr;gap:9px}.skillChoice{min-height:76px}.skillView{padding:12px 9px}.skillActions{gap:7px}.skillActions button{padding:8px 5px}
@@ -309,11 +339,38 @@ svg{display:block;width:100%;height:100%;touch-action:none}
   <h2>きょうは なにする？</h2>
   <div class="homeChoices">
     <button class="homeChoice" id="homePractice"><span class="homeIcon" aria-hidden="true">✏️</span><span><strong>なぞり れんしゅう</strong><small>ひらがなを れんしゅうしよう</small></span></button>
-    <button class="homeChoice" id="homeLetters"><span class="homeIcon" aria-hidden="true">✉️</span><span><strong>おてがみ</strong><small>かいて おくってみよう</small></span></button>
-    <button class="homeChoice" id="homeSkill"><span class="homeIcon" aria-hidden="true">🌟</span><span><strong>ちからだめし</strong><small>よめるかな？ かけるかな？</small></span></button>
+    <button class="homeChoice" id="homeLetters"><span class="homeIcon" aria-hidden="true">💌</span><span><strong>おてがみ</strong><small>かいて おくってみよう</small></span></button>
+    <button class="homeChoice" id="homeSkill"><span class="homeIcon" aria-hidden="true">🏅</span><span><strong>ちからだめし</strong><small>よめるかな？ かけるかな？</small></span></button>
+    <button class="homeChoice" id="homeModel"><span class="homeIcon" aria-hidden="true">📖</span><span><strong>おてほんを つくる</strong><small>すきな ことばを かこう</small></span></button>
   </div>
   <p class="homeStars">⭐ これまで <span id="stars">0</span>こ</p>
 </main>
+<section class="modelView" id="modelSetupView" hidden>
+  <h2>⚙️ もじを せってい</h2>
+  <p class="modelLead">マスを えらんで、もじを いれてね（20もじまで）</p>
+  <div class="modelGrid" id="modelEditGrid" role="group" aria-label="おてほんの20マスを編集"></div>
+  <div class="modelActions">
+    <button class="actionButton" id="modelDelete">1もじ けす</button>
+    <button class="actionButton" id="modelSpace">くうはく</button>
+    <button class="actionButton" id="modelNewline">かいぎょう</button>
+    <button class="actionButton" id="modelClear">ぜんぶ けす</button>
+    <button class="actionButton" id="modelShow">📖 おてほんを みる</button>
+  </div>
+  <p class="modelStatus" id="modelStatus" role="status"></p>
+  <div class="modelPicker">
+    <div class="modelPickerTabs" id="modelPickerTabs" role="tablist" aria-label="えらぶ もじの しゅるい"></div>
+    <div id="modelPickerGrid" role="tabpanel"></div>
+  </div>
+</section>
+<section class="modelView" id="modelDisplayView" hidden>
+  <h2>📖 おてほん</h2>
+  <div class="modelActions">
+    <button class="navigationButton" id="modelEdit">⚙️ もじを せってい</button>
+    <button class="actionButton" id="modelListen">🔊 ぜんぶ きく</button>
+  </div>
+  <p class="modelLead">もじを おすと、かきじゅんが みられるよ</p>
+  <div class="modelGrid" id="modelDisplayGrid" role="group" aria-label="紙に書くためのおてほん、横5マス・縦4マス"></div>
+</section>
 <div class="groupTabs" id="groupTabs" role="tablist" aria-label="なぞり練習の種類" hidden></div>
 <section class="indexView" id="indexView" role="tabpanel" hidden>
   <div class="indexPrompt">きょうは どの もじを やる？</div>
@@ -1070,6 +1127,9 @@ const homeView=$('homeView'),homeNav=$('homeNav'),groupTabs=$('groupTabs'),rowTa
       celebrate=$('celebrate'),hanamaruLayer=$('hanamaruLayer'),exampleWord=$('exampleWord'),rewardUnlock=$('rewardUnlock'),letterDelivery=$('letterDelivery');
 const skillViews=[$('skillHomeView'),$('skillQuestionView'),$('skillResultView'),$('skillHistoryView')];
 const skillWriteSvg=$('skillWriteSvg'),skillWriteTrace=$('skillWriteTrace'),skillWriteHint=$('skillWriteHint'),skillRevealSvg=$('skillRevealSvg');
+const modelViews=[$('modelSetupView'),$('modelDisplayView')];
+const modelCells=Array(20).fill(null),modelLineBreaks=new Set();
+let modelCursor=0,modelPickerIndex=0,modelDemoToken=0,modelPlayingIndex=null;
 $('appVersion').textContent=`v${self.APP_VERSION}`;
 
 function loadStoredIds(key){
@@ -1277,7 +1337,7 @@ function tableColumns(rows){
     return {rowIndex,cells};
   }).reverse();
 }
-function buildKanaTable(columns,className){
+function buildKanaTable(columns,className,onSelect=null){
   const table=document.createElement('div');
   table.className=`kanaTable ${className}`;
   table.style.setProperty('--table-columns',String(columns.length));
@@ -1291,7 +1351,12 @@ function buildKanaTable(columns,className){
         blank.className='kanaBlank';blank.setAttribute('aria-hidden','true');table.appendChild(blank);
         continue;
       }
-      const button=indexButton(char,char,()=>enterPractice(currentGroupIndex,column.rowIndex,char,0,true),'kanaCell');
+      const button=onSelect?document.createElement('button')
+        :indexButton(char,char,()=>enterPractice(currentGroupIndex,column.rowIndex,char,0,true),'kanaCell');
+      if(onSelect){
+        button.className='kanaCell';button.appendChild(renderKanaGlyph(char));
+        button.setAttribute('aria-label',`${char}を いれる`);button.onclick=()=>onSelect(char);
+      }
       table.appendChild(button);
     }
   }
@@ -1369,6 +1434,7 @@ function showIndex(){
   window.scrollTo(0,0);
 }
 function showHome(){
+  hideModelViews();
   // お手本中でもホームへ戻れるよう、古い描画だけを無効化する。
   demoGeneration++;demoing=false;mode='trace';strokeIndex=0;hanamaruVisible=false;
   $('traceMode').classList.add('active');$('freeMode').classList.remove('active');
@@ -1544,6 +1610,128 @@ function renderReadingGlyph(char){
 }
 function appendReadingGlyphs(container,text){
   [...text].forEach(char=>container.appendChild(renderReadingGlyph(char)));
+}
+// 紙に書くためのお手本。練習・星・保存処理とは独立した、画面内だけの編集状態。
+function stopModelPlayback(silence=false){
+  modelDemoToken++;
+  if(modelPlayingIndex!==null){
+    const button=$('modelDisplayGrid').children[modelPlayingIndex];
+    if(button){button.replaceChildren(renderReadingGlyph(modelCells[modelPlayingIndex]));button.classList.remove('playing');button.removeAttribute('aria-busy')}
+  }
+  modelPlayingIndex=null;
+  if(silence&&'speechSynthesis' in window){
+    speechSequenceToken++;clearSpeechTimers();window.speechSynthesis.cancel();
+  }
+}
+function hideModelViews(){
+  if(modelViews.some(view=>!view.hidden))stopModelPlayback(true);
+  modelViews.forEach(view=>view.hidden=true);
+}
+function showModelView(editing){
+  stopModelPlayback(true);
+  hideSkillViews();closeLetterDelivery();hideRewardUnlock();
+  homeView.hidden=true;homeNav.hidden=false;
+  groupTabs.hidden=true;indexView.hidden=true;rewardCardsView.hidden=true;practiceView.hidden=true;
+  viewState=editing?'modelSetup':'modelDisplay';
+  $('modelSetupView').hidden=!editing;$('modelDisplayView').hidden=editing;
+  renderModelCells(editing);
+  if(editing)buildModelPicker();
+  window.scrollTo(0,0);
+}
+function renderModelCells(editing,message=''){
+  const grid=$(editing?'modelEditGrid':'modelDisplayGrid');grid.replaceChildren();
+  modelCells.forEach((char,index)=>{
+    const button=document.createElement('button');
+    const hasGlyph=Boolean(char&&char!==' ');
+    button.className=`modelCell${editing&&index===modelCursor?' editing':''}${!editing&&hasGlyph?' playable':''}`;
+    button.setAttribute('aria-label',`${Math.floor(index/5)+1}行${index%5+1}マス、${hasGlyph?char:char===' '?'くうはく':'から'}${editing?'を へんしゅう':hasGlyph?'の かきじゅん':''}`);
+    if(editing)button.setAttribute('aria-pressed',String(index===modelCursor));
+    if(hasGlyph)button.appendChild(renderReadingGlyph(char));
+    if(editing&&modelLineBreaks.has(index)){
+      const mark=document.createElement('span');mark.className='modelBreak';mark.textContent='↵';mark.setAttribute('aria-hidden','true');button.appendChild(mark);
+    }
+    button.disabled=!editing&&!hasGlyph;
+    button.onclick=editing?()=>{modelCursor=index;renderModelCells(true)}:()=>playModelCharacter(index);
+    grid.appendChild(button);
+  });
+  if(editing){
+    $('modelShow').disabled=!modelCells.some(char=>char&&char!==' ');
+    $('modelStatus').textContent=message||(modelCursor===20?'20マス いっぱいです。なおす マスを えらんでね。':`${modelCursor+1}マスめに いれるよ`);
+  }
+}
+function insertModelChar(char){
+  if(modelCursor>=modelCells.length){renderModelCells(true,'20マスまでです。なおす マスを えらんでね。');return}
+  modelCells[modelCursor++]=char;renderModelCells(true);
+}
+function deleteModelChar(){
+  modelLineBreaks.delete(modelCursor);
+  if(modelCursor===20||modelCells[modelCursor]===null)modelCursor=Math.max(0,modelCursor-1);
+  modelCells[modelCursor]=null;renderModelCells(true);
+}
+function insertModelNewline(){
+  const next=modelCursor>0&&modelCursor%5===0?modelCursor:Math.ceil((modelCursor+1)/5)*5;
+  if(next>=20){renderModelCells(true,'さいごの ぎょうです。なおす マスを えらんでね。');return}
+  modelLineBreaks.add(next);modelCursor=next;renderModelCells(true);
+}
+function modelReadingText(){
+  return modelCells.map((char,index)=>(modelLineBreaks.has(index)?'\n':'')+(char||'')).join('').trim();
+}
+function modelCharacterSpeech(char){return `「${CHAR_INFO[char]?.speechChar||char}」。`}
+function listenToModel(){
+  stopModelPlayback();
+  const text=modelReadingText();
+  if(text)speak([...text].length===1?modelCharacterSpeech(text):text.replace(/\n/g,'、'));
+}
+function buildModelPicker(){
+  const tabs=$('modelPickerTabs'),grid=$('modelPickerGrid');tabs.replaceChildren();grid.replaceChildren();
+  ['50おん','゛゜の おと','ゃ・ゅ・ょ・っ'].forEach((label,index)=>{
+    const button=document.createElement('button');button.className='actionButton';button.textContent=label;
+    button.id=`modelTab-${index}`;button.setAttribute('role','tab');button.setAttribute('aria-selected',String(index===modelPickerIndex));
+    button.setAttribute('aria-controls','modelPickerGrid');
+    button.onclick=()=>{modelPickerIndex=index;buildModelPicker();$(button.id).focus()};tabs.appendChild(button);
+  });
+  grid.setAttribute('aria-labelledby',`modelTab-${modelPickerIndex}`);
+  if(modelPickerIndex===0){
+    grid.appendChild(buildKanaTable(tableColumns(SEION_ROWS.slice(0,5)),'seion',insertModelChar));
+    grid.appendChild(buildKanaTable([{cells:['ん',null,null,null,null]},...tableColumns(SEION_ROWS.slice(5))],'seion',insertModelChar));
+  }else if(modelPickerIndex===1)grid.appendChild(buildKanaTable(tableColumns(VOICED_ROWS),'voiced',insertModelChar));
+  else{
+    const choices=document.createElement('div');choices.className='modelSmallChoices';
+    READING_SMALL_KANA.forEach(char=>{
+      const button=document.createElement('button');button.className='kanaCell';button.setAttribute('aria-label',`ちいさい${char}を いれる`);
+      button.appendChild(renderReadingGlyph(char));button.onclick=()=>insertModelChar(char);choices.appendChild(button);
+    });grid.appendChild(choices);
+  }
+}
+async function playModelCharacter(index){
+  const char=modelCells[index];if(!char||char===' ')return;
+  stopModelPlayback();
+  const token=modelDemoToken,button=$('modelDisplayGrid').children[index];
+  modelPlayingIndex=index;button.classList.add('playing');button.setAttribute('aria-busy','true');
+  speak(modelCharacterSpeech(char));
+  const glyph=renderReadingGlyph(char);button.replaceChildren(glyph);
+  glyph.querySelectorAll('path').forEach(path=>path.setAttribute('class','skillDemoGuide'));
+  for(let index=0;index<DATA[char].length;index++){
+    if(token!==modelDemoToken)return;
+    const stroke={d:DATA[char][index],transform:READING_SMALL_KANA.has(char)?HORIZONTAL_SMALL_KANA_TRANSFORM:dakutenTransform(char,index)};
+    const timing=demoStrokeTiming(stroke);
+    const samples=samplesForStroke(stroke,Math.max(24,Math.ceil(timing.duration/16)));
+    const path=mkPath('','demoTrace');glyph.appendChild(path);
+    await new Promise(resolve=>{
+      const started=performance.now();
+      const draw=now=>{
+        if(token!==modelDemoToken){resolve();return}
+        const progress=Math.min(1,(now-started)/timing.duration);
+        const end=Math.max(1,Math.ceil(progress*(samples.length-1)));
+        path.setAttribute('d',pointsD(samples.slice(0,end+1)));
+        if(progress<1)requestAnimationFrame(draw);else resolve();
+      };
+      requestAnimationFrame(draw);
+    });
+    if(token!==modelDemoToken)return;
+    if(index<DATA[char].length-1)await new Promise(resolve=>setTimeout(resolve,DEMO_STROKE_PAUSE));
+  }
+  if(token===modelDemoToken)stopModelPlayback();
 }
 function skillItemText(item){return item.text||item.char}
 function loadSkillHistory(){
@@ -2620,6 +2808,14 @@ skillWriteSvg.addEventListener('pointercancel',skillWriteEnd,{passive:false});
 $('homePractice').onclick=showIndex;
 $('homeLetters').onclick=showRewardCards;
 $('homeSkill').onclick=showSkillHome;
+$('homeModel').onclick=()=>showModelView(true);
+$('modelShow').onclick=()=>{if(!$('modelShow').disabled)showModelView(false)};
+$('modelEdit').onclick=()=>showModelView(true);
+$('modelDelete').onclick=deleteModelChar;
+$('modelSpace').onclick=()=>insertModelChar(' ');
+$('modelNewline').onclick=insertModelNewline;
+$('modelClear').onclick=()=>{modelCells.fill(null);modelLineBreaks.clear();modelCursor=0;renderModelCells(true)};
+$('modelListen').onclick=listenToModel;
 homeNav.onclick=showHome;
 groupTabs.addEventListener('keydown',event=>{
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
